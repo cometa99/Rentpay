@@ -1,0 +1,2936 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PropertyPro - Landlord Management Platform</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1A1F36;
+            --primary-light: #2D3357;
+            --accent: #6366F1;
+            --accent-dark: #4F46E5;
+            --accent-light: #818CF8;
+            --accent-gradient: linear-gradient(135deg, #6366F1 0%, #8B5CF6 100%);
+            --success: #10B981;
+            --success-light: #34D399;
+            --warning: #F59E0B;
+            --warning-light: #FBBF24;
+            --danger: #EF4444;
+            --danger-light: #F87171;
+            --info: #3B82F6;
+            --info-light: #60A5FA;
+            --bg-main: #F9FAFB;
+            --bg-gradient: linear-gradient(180deg, #F9FAFB 0%, #FFFFFF 100%);
+            --bg-card: #FFFFFF;
+            --text-primary: #1A1F36;
+            --text-secondary: #64748B;
+            --text-light: #94A3B8;
+            --border: #E2E8F0;
+            --border-light: #F1F5F9;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            --shadow-colored: 0 10px 40px -10px rgba(99, 102, 241, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-gradient);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: -50%;
+            right: -50%;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, rgba(99, 102, 241, 0.08) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            bottom: -50%;
+            left: -50%;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, rgba(139, 92, 246, 0.05) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .main-container,
+        .header {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Header & Navigation */
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            border-bottom: 1px solid var(--border-light);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            backdrop-filter: blur(20px) saturate(180%);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .nav {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1.25rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-family: 'Sora', sans-serif;
+            font-size: 1.75rem;
+            font-weight: 800;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .logo-icon {
+            width: 36px;
+            height: 36px;
+            background: var(--accent-gradient);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2.5rem;
+            align-items: center;
+        }
+
+        .nav-link {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.2s;
+            position: relative;
+        }
+
+        .nav-link:hover {
+            color: var(--accent);
+        }
+
+        .nav-link.active::after {
+            content: '';
+            position: absolute;
+            bottom: -0.5rem;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--accent);
+        }
+
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .notification-btn {
+            position: relative;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 8px;
+            transition: background 0.2s;
+        }
+
+        .notification-btn:hover {
+            background: var(--bg-main);
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            width: 8px;
+            height: 8px;
+            background: var(--danger);
+            border-radius: 50%;
+            border: 2px solid white;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent), var(--accent-light));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* Main Layout */
+        .main-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2.5rem 2rem;
+        }
+
+        .dashboard-header {
+            margin-bottom: 2.5rem;
+        }
+
+        .page-title {
+            font-family: 'Sora', sans-serif;
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .page-subtitle {
+            color: var(--text-secondary);
+            font-size: 1rem;
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 1.75rem;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border-light);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--accent-gradient);
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(99, 102, 241, 0.03) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-colored);
+            border-color: var(--accent-light);
+        }
+
+        .stat-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-icon::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: inherit;
+            opacity: 0.1;
+        }
+
+        .stat-icon.blue { 
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.15), rgba(129, 140, 248, 0.15));
+            color: var(--accent); 
+        }
+        .stat-icon.green { 
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.15), rgba(52, 211, 153, 0.15));
+            color: var(--success); 
+        }
+        .stat-icon.yellow { 
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.15), rgba(251, 191, 36, 0.15));
+            color: var(--warning); 
+        }
+        .stat-icon.red { 
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.15), rgba(248, 113, 113, 0.15));
+            color: var(--danger); 
+        }
+
+        .stat-trend {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            font-size: 0.875rem;
+            font-weight: 600;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+        }
+
+        .stat-trend.up {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+        }
+
+        .stat-trend.down {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-value {
+            font-family: 'Sora', sans-serif;
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+            line-height: 1;
+        }
+
+        .stat-detail {
+            color: var(--text-light);
+            font-size: 0.813rem;
+            margin-top: 0.5rem;
+        }
+
+        /* Content Grid */
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            gap: 2rem;
+            margin-bottom: 2.5rem;
+        }
+
+        /* Properties Section */
+        .section-card {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border-light);
+            transition: all 0.3s ease;
+        }
+
+        .section-card:hover {
+            box-shadow: var(--shadow-lg);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .section-title {
+            font-family: 'Sora', sans-serif;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .btn {
+            padding: 0.625rem 1.25rem;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: var(--accent-gradient);
+            color: white;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn-secondary {
+            background: var(--bg-main);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--primary-light);
+            color: white;
+        }
+
+        .btn-text {
+            background: transparent;
+            color: var(--accent);
+            padding: 0.5rem 0.75rem;
+        }
+
+        .btn-text:hover {
+            background: rgba(59, 130, 246, 0.1);
+        }
+
+        /* Property List */
+        .property-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .property-item {
+            display: flex;
+            gap: 1.25rem;
+            padding: 1.25rem;
+            background: var(--bg-main);
+            border-radius: 16px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+
+        .property-item:hover {
+            background: white;
+            border-color: var(--accent);
+            transform: translateX(8px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .property-image {
+            width: 100px;
+            height: 100px;
+            border-radius: 16px;
+            object-fit: cover;
+            flex-shrink: 0;
+            box-shadow: var(--shadow-md);
+            transition: all 0.3s ease;
+        }
+
+        .property-item:hover .property-image {
+            transform: scale(1.05);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .property-info {
+            flex: 1;
+        }
+
+        .property-name {
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 0.375rem;
+            font-size: 1rem;
+        }
+
+        .property-address {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.375rem;
+        }
+
+        .property-meta {
+            display: flex;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 0.375rem;
+            font-size: 0.813rem;
+            color: var(--text-secondary);
+        }
+
+        .property-status {
+            padding: 0.375rem 0.875rem;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.025em;
+        }
+
+        .status-occupied {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+        }
+
+        .status-vacant {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning);
+        }
+
+        .status-maintenance {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+        }
+
+        /* Recent Payments */
+        .payment-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .payment-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            background: var(--bg-main);
+            border-radius: 14px;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .payment-item:hover {
+            background: white;
+            border-color: var(--accent-light);
+            transform: translateX(4px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .payment-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .payment-avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: var(--accent-gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 0.875rem;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.25);
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--accent-gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.25);
+            transition: all 0.2s ease;
+        }
+
+        .user-avatar:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 16px rgba(99, 102, 241, 0.35);
+        }
+
+        .payment-details h4 {
+            font-weight: 600;
+            color: var(--primary);
+            font-size: 0.938rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .payment-details p {
+            font-size: 0.813rem;
+            color: var(--text-secondary);
+        }
+
+        .payment-amount {
+            text-align: right;
+        }
+
+        .payment-value {
+            font-weight: 700;
+            color: var(--success);
+            font-size: 1.125rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .payment-method {
+            font-size: 0.75rem;
+            color: var(--text-light);
+            display: flex;
+            align-items: center;
+            gap: 0.375rem;
+            justify-content: flex-end;
+        }
+
+        /* Payment Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(26, 31, 54, 0.7);
+            backdrop-filter: blur(8px) saturate(150%);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.2s ease;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal {
+            background: var(--bg-card);
+            border-radius: 24px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            animation: slideUp 0.3s ease;
+            border: 1px solid var(--border-light);
+        }
+
+        .modal-header {
+            padding: 2rem 2rem 1rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-family: 'Sora', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .close-btn {
+            background: transparent;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-secondary);
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .close-btn:hover {
+            background: var(--bg-main);
+            color: var(--primary);
+        }
+
+        .modal-body {
+            padding: 2rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-size: 1rem;
+            font-family: 'DM Sans', sans-serif;
+            transition: all 0.2s;
+            background: var(--bg-card);
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .form-select {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-size: 1rem;
+            font-family: 'DM Sans', sans-serif;
+            transition: all 0.2s;
+            background: var(--bg-card);
+            cursor: pointer;
+        }
+
+        .form-select:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .payment-methods {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .payment-method-btn {
+            padding: 1.25rem;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            background: var(--bg-card);
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            text-align: center;
+        }
+
+        .payment-method-btn:hover {
+            border-color: var(--accent);
+            background: rgba(59, 130, 246, 0.05);
+        }
+
+        .payment-method-btn.active {
+            border-color: var(--accent);
+            background: rgba(59, 130, 246, 0.1);
+        }
+
+        .payment-method-icon {
+            font-size: 1.75rem;
+        }
+
+        .payment-method-label {
+            font-size: 0.813rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .card-inputs {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .alert {
+            padding: 1rem 1.25rem;
+            border-radius: 10px;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+        }
+
+        .alert-info {
+            background: rgba(59, 130, 246, 0.1);
+            color: var(--accent-dark);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+        }
+
+        .alert-success {
+            background: rgba(16, 185, 129, 0.1);
+            color: #059669;
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+
+        .alert-icon {
+            font-size: 1.25rem;
+            flex-shrink: 0;
+        }
+
+        .modal-footer {
+            padding: 1.5rem 2rem;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+        }
+
+        .btn-lg {
+            padding: 0.875rem 2rem;
+            font-size: 1rem;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .tab {
+            padding: 0.875rem 1.5rem;
+            background: transparent;
+            border: none;
+            font-weight: 600;
+            color: var(--text-secondary);
+            cursor: pointer;
+            position: relative;
+            transition: color 0.2s;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.938rem;
+        }
+
+        .tab:hover {
+            color: var(--primary);
+        }
+
+        .tab.active {
+            color: var(--accent);
+        }
+
+        .tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--accent);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Quick Actions */
+        .quick-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .action-card {
+            padding: 1.25rem;
+            background: var(--bg-main);
+            border-radius: 16px;
+            text-decoration: none;
+            color: var(--text-primary);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 2px solid transparent;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .action-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: var(--accent-gradient);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .action-card:hover {
+            background: white;
+            border-color: var(--accent);
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .action-card:hover::before {
+            opacity: 0.03;
+        }
+
+        .action-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            flex-shrink: 0;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .action-icon.blue {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.15), rgba(129, 140, 248, 0.15));
+            color: var(--accent);
+        }
+
+        .action-icon.green {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.15), rgba(52, 211, 153, 0.15));
+            color: var(--success);
+        }
+
+        .action-icon.yellow {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.15), rgba(251, 191, 36, 0.15));
+            color: var(--warning);
+        }
+
+        .action-icon.red {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.15), rgba(248, 113, 113, 0.15));
+            color: var(--danger);
+        }
+
+        .action-card:hover .action-icon {
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        .action-info h4 {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+            font-size: 0.938rem;
+        }
+
+        .action-info p {
+            font-size: 0.813rem;
+            color: var(--text-secondary);
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats-grid {
+                grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            }
+        }
+
+        @media (max-width: 768px) {
+            .nav {
+                padding: 1rem;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .main-container {
+                padding: 1.5rem 1rem;
+            }
+
+            .page-title {
+                font-size: 1.5rem;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .payment-methods {
+                grid-template-columns: 1fr;
+            }
+
+            .card-inputs {
+                grid-template-columns: 1fr;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .quick-actions {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 0.6s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 3rem 2rem;
+            color: var(--text-secondary);
+        }
+
+        .empty-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        .empty-title {
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        /* Bank Account Item */
+        .bank-account-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.25rem;
+            background: var(--bg-main);
+            border-radius: 12px;
+            border: 2px solid var(--border);
+            margin-bottom: 1rem;
+            transition: all 0.2s;
+        }
+
+        .bank-account-item:hover {
+            border-color: var(--accent);
+            background: white;
+        }
+
+        /* Payment Method Option */
+        .payment-method-option {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1.25rem;
+            background: var(--bg-main);
+            border-radius: 12px;
+            border: 2px solid var(--border);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .payment-method-option:hover {
+            border-color: var(--accent);
+            background: white;
+        }
+
+        .payment-method-option input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .payment-method-option .method-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex: 1;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <nav class="nav">
+            <div class="logo">
+                <div class="logo-icon">P</div>
+                PropertyPro
+            </div>
+            <div class="nav-links">
+                <a href="#" class="nav-link active">Dashboard</a>
+                <a href="#" class="nav-link">Properties</a>
+                <a href="#" class="nav-link">Tenants</a>
+                <a href="#" class="nav-link">Payments</a>
+                <a href="#" class="nav-link">Maintenance</a>
+                <a href="#" class="nav-link">Reports</a>
+                <a href="#" class="nav-link" onclick="event.preventDefault(); showBankAccountSettings();">Settings</a>
+            </div>
+            <div class="user-menu">
+                <button class="notification-btn">
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M15 6.5C15 5.17392 14.4732 3.90215 13.5355 2.96447C12.5979 2.02678 11.3261 1.5 10 1.5C8.67392 1.5 7.40215 2.02678 6.46447 2.96447C5.52678 3.90215 5 5.17392 5 6.5C5 12.5 2.5 14 2.5 14H17.5C17.5 14 15 12.5 15 6.5Z"/>
+                        <path d="M11.4417 17.5C11.2952 17.7526 11.0849 17.9622 10.8319 18.1079C10.5789 18.2537 10.292 18.3304 10 18.3304C9.70803 18.3304 9.42112 18.2537 9.16814 18.1079C8.91515 17.9622 8.70486 17.7526 8.55835 17.5"/>
+                    </svg>
+                    <span class="notification-badge"></span>
+                </button>
+                <div class="user-avatar">JD</div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-container">
+        <!-- Dashboard Header -->
+        <div class="dashboard-header">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                <div>
+                    <h1 class="page-title">Welcome back, John! 👋</h1>
+                    <p class="page-subtitle">Here's what's happening with your properties today.</p>
+                </div>
+                <div style="width: 120px; height: 120px; background: var(--accent-gradient); border-radius: 24px; display: flex; align-items: center; justify-content: center; font-size: 3.5rem; box-shadow: var(--shadow-colored); animation: float 3s ease-in-out infinite;">
+                    🏠
+                </div>
+            </div>
+        </div>
+
+        <style>
+            @keyframes float {
+                0%, 100% { transform: translateY(0px); }
+                50% { transform: translateY(-10px); }
+            }
+        </style>
+
+        <!-- Stats Cards -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-header">
+                    <div class="stat-icon blue">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                            <polyline points="9 22 9 12 15 12 15 22"/>
+                        </svg>
+                    </div>
+                    <div class="stat-trend up">
+                        ↑ 12%
+                    </div>
+                </div>
+                <div class="stat-label">Total Properties</div>
+                <div class="stat-value">24</div>
+                <div class="stat-detail">22 occupied • 2 vacant</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-header">
+                    <div class="stat-icon green">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="12" y1="1" x2="12" y2="23"/>
+                            <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                        </svg>
+                    </div>
+                    <div class="stat-trend up">
+                        ↑ 8%
+                    </div>
+                </div>
+                <div class="stat-label">Monthly Revenue</div>
+                <div class="stat-value">$48,250</div>
+                <div class="stat-detail">$3,200 pending collection</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-header">
+                    <div class="stat-icon yellow">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                            <circle cx="12" cy="7" r="4"/>
+                        </svg>
+                    </div>
+                    <div class="stat-trend up">
+                        ↑ 3
+                    </div>
+                </div>
+                <div class="stat-label">Active Tenants</div>
+                <div class="stat-value">32</div>
+                <div class="stat-detail">2 lease renewals this month</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-header">
+                    <div class="stat-icon red">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+                        </svg>
+                    </div>
+                    <div class="stat-trend down">
+                        5 open
+                    </div>
+                </div>
+                <div class="stat-label">Maintenance Requests</div>
+                <div class="stat-value">5</div>
+                <div class="stat-detail">2 urgent • 3 scheduled</div>
+            </div>
+        </div>
+
+        <!-- Main Content Grid -->
+        <div class="content-grid">
+            <!-- Properties Section -->
+            <div class="section-card">
+                <div class="section-header">
+                    <h2 class="section-title">Your Properties</h2>
+                    <button class="btn btn-primary" onclick="showAddProperty()">
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="8" y1="3" x2="8" y2="13"/>
+                            <line x1="3" y1="8" x2="13" y2="8"/>
+                        </svg>
+                        Add Property
+                    </button>
+                </div>
+
+                <div class="property-list">
+                    <div class="property-item" onclick="viewProperty('1')">
+                        <img src="https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=400&h=400&fit=crop&auto=format" alt="Sunset Apartments" class="property-image">
+                        <div class="property-info">
+                            <div class="property-name">Sunset Apartments</div>
+                            <div class="property-address">
+                                <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor">
+                                    <path d="M7 0C4.24 0 2 2.24 2 5c0 3.5 5 9 5 9s5-5.5 5-9c0-2.76-2.24-5-5-5zm0 7c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z"/>
+                                </svg>
+                                123 Oak Street, San Francisco, CA 94102
+                            </div>
+                            <div class="property-meta">
+                                <div class="meta-item">
+                                    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                                        <path d="M8 1L3 6v7h3v-5h4v5h3V6L8 1z"/>
+                                    </svg>
+                                    12 Units
+                                </div>
+                                <div class="meta-item">
+                                    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                                        <circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                                        <path d="M8 4v4l3 2"/>
+                                    </svg>
+                                    $2,400/mo avg
+                                </div>
+                                <span class="property-status status-occupied">Occupied</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="property-item" onclick="viewProperty('2')">
+                        <img src="https://images.unsplash.com/photo-1564013799919-ab600027ffc6?w=400&h=400&fit=crop&auto=format" alt="Maple House" class="property-image">
+                        <div class="property-info">
+                            <div class="property-name">Maple House</div>
+                            <div class="property-address">
+                                <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor">
+                                    <path d="M7 0C4.24 0 2 2.24 2 5c0 3.5 5 9 5 9s5-5.5 5-9c0-2.76-2.24-5-5-5zm0 7c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z"/>
+                                </svg>
+                                456 Maple Avenue, Oakland, CA 94601
+                            </div>
+                            <div class="property-meta">
+                                <div class="meta-item">
+                                    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                                        <path d="M8 1L3 6v7h3v-5h4v5h3V6L8 1z"/>
+                                    </svg>
+                                    1 Unit
+                                </div>
+                                <div class="meta-item">
+                                    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                                        <circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                                        <path d="M8 4v4l3 2"/>
+                                    </svg>
+                                    $3,200/mo
+                                </div>
+                                <span class="property-status status-occupied">Occupied</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="property-item" onclick="viewProperty('3')">
+                        <img src="https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=400&h=400&fit=crop&auto=format" alt="Pine Complex" class="property-image">
+                        <div class="property-info">
+                            <div class="property-name">Pine Complex</div>
+                            <div class="property-address">
+                                <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor">
+                                    <path d="M7 0C4.24 0 2 2.24 2 5c0 3.5 5 9 5 9s5-5.5 5-9c0-2.76-2.24-5-5-5zm0 7c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z"/>
+                                </svg>
+                                789 Pine Road, Berkeley, CA 94704
+                            </div>
+                            <div class="property-meta">
+                                <div class="meta-item">
+                                    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                                        <path d="M8 1L3 6v7h3v-5h4v5h3V6L8 1z"/>
+                                    </svg>
+                                    6 Units
+                                </div>
+                                <div class="meta-item">
+                                    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                                        <circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                                        <path d="M8 4v4l3 2"/>
+                                    </svg>
+                                    $2,100/mo avg
+                                </div>
+                                <span class="property-status status-vacant">1 Vacant</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 1.5rem; text-align: center;">
+                    <button class="btn btn-text">View all properties →</button>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div>
+                <!-- Recent Payments -->
+                <div class="section-card" style="margin-bottom: 2rem;">
+                    <div class="section-header">
+                        <h2 class="section-title">Recent Payments</h2>
+                        <button class="btn btn-primary btn-sm" onclick="showPaymentModal()">
+                            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2">
+                                <line x1="7" y1="2" x2="7" y2="12"/>
+                                <line x1="2" y1="7" x2="12" y2="7"/>
+                            </svg>
+                            Request
+                        </button>
+                    </div>
+
+                    <div class="payment-list">
+                        <div class="payment-item">
+                            <div class="payment-info">
+                                <div class="payment-avatar">SM</div>
+                                <div class="payment-details">
+                                    <h4>Sarah Miller</h4>
+                                    <p>Sunset Apts - Unit 4A</p>
+                                </div>
+                            </div>
+                            <div class="payment-amount">
+                                <div class="payment-value">$2,400</div>
+                                <div class="payment-method">
+                                    <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor">
+                                        <rect x="1" y="3" width="10" height="7" rx="1"/>
+                                        <rect x="1" y="5" width="10" height="1.5"/>
+                                    </svg>
+                                    Bank Transfer
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="payment-item">
+                            <div class="payment-info">
+                                <div class="payment-avatar">JW</div>
+                                <div class="payment-details">
+                                    <h4>James Wilson</h4>
+                                    <p>Maple House</p>
+                                </div>
+                            </div>
+                            <div class="payment-amount">
+                                <div class="payment-value">$3,200</div>
+                                <div class="payment-method">
+                                    <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor">
+                                        <rect x="1" y="3" width="10" height="7" rx="1"/>
+                                        <rect x="1" y="5" width="10" height="1.5"/>
+                                    </svg>
+                                    Credit Card
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="payment-item">
+                            <div class="payment-info">
+                                <div class="payment-avatar">ER</div>
+                                <div class="payment-details">
+                                    <h4>Emily Rodriguez</h4>
+                                    <p>Pine Complex - Unit 2B</p>
+                                </div>
+                            </div>
+                            <div class="payment-amount">
+                                <div class="payment-value">$2,100</div>
+                                <div class="payment-method">
+                                    <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor">
+                                        <rect x="1" y="3" width="10" height="7" rx="1"/>
+                                        <rect x="1" y="5" width="10" height="1.5"/>
+                                    </svg>
+                                    Debit Card
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="section-card">
+                    <div class="section-header">
+                        <h2 class="section-title">Quick Actions</h2>
+                    </div>
+
+                    <div class="quick-actions">
+                        <a href="#" class="action-card" onclick="event.preventDefault(); showPaymentModal();">
+                            <div class="action-icon blue">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <rect x="2" y="5" width="20" height="14" rx="2"/>
+                                    <line x1="2" y1="10" x2="22" y2="10"/>
+                                </svg>
+                            </div>
+                            <div class="action-info">
+                                <h4>Collect Rent</h4>
+                                <p>Request payment</p>
+                            </div>
+                        </a>
+
+                        <a href="#" class="action-card">
+                            <div class="action-icon green">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                                    <circle cx="8.5" cy="7" r="4"/>
+                                    <line x1="20" y1="8" x2="20" y2="14"/>
+                                    <line x1="23" y1="11" x2="17" y2="11"/>
+                                </svg>
+                            </div>
+                            <div class="action-info">
+                                <h4>Add Tenant</h4>
+                                <p>New lease</p>
+                            </div>
+                        </a>
+
+                        <a href="#" class="action-card">
+                            <div class="action-icon yellow">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+                                </svg>
+                            </div>
+                            <div class="action-info">
+                                <h4>Maintenance</h4>
+                                <p>Create request</p>
+                            </div>
+                        </a>
+
+                        <a href="#" class="action-card">
+                            <div class="action-icon red">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                                    <polyline points="14 2 14 8 20 8"/>
+                                    <line x1="16" y1="13" x2="8" y2="13"/>
+                                    <line x1="16" y1="17" x2="8" y2="17"/>
+                                    <polyline points="10 9 9 9 8 9"/>
+                                </svg>
+                            </div>
+                            <div class="action-info">
+                                <h4>Generate Report</h4>
+                                <p>Financial summary</p>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Payment Modal -->
+    <div id="paymentModal" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title">Request Rent Payment</h2>
+                <button class="close-btn" onclick="closePaymentModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="tabs">
+                    <button class="tab active" onclick="switchTab('tenant-payment')">Tenant Payment</button>
+                    <button class="tab" onclick="switchTab('one-time')">One-Time Payment</button>
+                </div>
+
+                <div id="tenant-payment" class="tab-content active">
+                    <div class="alert alert-info">
+                        <span class="alert-icon">ℹ️</span>
+                        <div>
+                            <strong>Secure Payment Processing</strong><br>
+                            Payments are processed through our secure payment gateway. Tenants can pay via bank account (ACH), credit card, or debit card.
+                        </div>
+                    </div>
+
+                    <form id="paymentRequestForm" onsubmit="submitPaymentRequest(event)">
+                        <div class="form-group">
+                            <label class="form-label">Select Property</label>
+                            <select class="form-select" required>
+                                <option value="">Choose a property...</option>
+                                <option value="1">Sunset Apartments - 123 Oak Street</option>
+                                <option value="2">Maple House - 456 Maple Avenue</option>
+                                <option value="3">Pine Complex - 789 Pine Road</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Select Tenant</label>
+                            <select class="form-select" required>
+                                <option value="">Choose a tenant...</option>
+                                <option value="1">Sarah Miller - Unit 4A</option>
+                                <option value="2">James Wilson - Unit 2C</option>
+                                <option value="3">Emily Rodriguez - Unit 1B</option>
+                            </select>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Amount</label>
+                                <input type="number" class="form-input" placeholder="$0.00" step="0.01" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Due Date</label>
+                                <input type="date" class="form-input" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Payment Type</label>
+                            <select class="form-select">
+                                <option>Monthly Rent</option>
+                                <option>Late Fee</option>
+                                <option>Security Deposit</option>
+                                <option>Utilities</option>
+                                <option>Other</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Payment Methods Accepted</label>
+                            <div class="payment-methods">
+                                <div class="payment-method-btn active">
+                                    <div class="payment-method-icon">🏦</div>
+                                    <div class="payment-method-label">Bank Account</div>
+                                </div>
+                                <div class="payment-method-btn active">
+                                    <div class="payment-method-icon">💳</div>
+                                    <div class="payment-method-label">Credit Card</div>
+                                </div>
+                                <div class="payment-method-btn active">
+                                    <div class="payment-method-icon">💳</div>
+                                    <div class="payment-method-label">Debit Card</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Message to Tenant (Optional)</label>
+                            <textarea class="form-input" rows="3" placeholder="Add a note or instructions for the tenant..."></textarea>
+                        </div>
+                    </form>
+                </div>
+
+                <div id="one-time" class="tab-content">
+                    <div class="alert alert-info">
+                        <span class="alert-icon">ℹ️</span>
+                        <div>
+                            <strong>One-Time Payment Link</strong><br>
+                            Generate a secure payment link to send to anyone. Perfect for security deposits, move-in fees, or miscellaneous charges.
+                        </div>
+                    </div>
+
+                    <form>
+                        <div class="form-group">
+                            <label class="form-label">Recipient Name</label>
+                            <input type="text" class="form-input" placeholder="Enter recipient name" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Recipient Email</label>
+                            <input type="email" class="form-input" placeholder="email@example.com" required>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Amount</label>
+                                <input type="number" class="form-input" placeholder="$0.00" step="0.01" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Due Date</label>
+                                <input type="date" class="form-input" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Description</label>
+                            <input type="text" class="form-input" placeholder="What is this payment for?" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Payment Methods Accepted</label>
+                            <div class="payment-methods">
+                                <div class="payment-method-btn active">
+                                    <div class="payment-method-icon">🏦</div>
+                                    <div class="payment-method-label">Bank Account</div>
+                                </div>
+                                <div class="payment-method-btn active">
+                                    <div class="payment-method-icon">💳</div>
+                                    <div class="payment-method-label">Credit Card</div>
+                                </div>
+                                <div class="payment-method-btn active">
+                                    <div class="payment-method-icon">💳</div>
+                                    <div class="payment-method-label">Debit Card</div>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closePaymentModal()">Cancel</button>
+                <button class="btn btn-primary btn-lg" onclick="sendPaymentRequest()">
+                    Send Payment Request
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Registration Modal -->
+    <div id="registrationModal" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title">Tenant Registration</h2>
+                <button class="close-btn" onclick="closeRegistrationModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="tabs">
+                    <button class="tab active" onclick="switchAuthTab('login')">Login</button>
+                    <button class="tab" onclick="switchAuthTab('register')">Register</button>
+                </div>
+
+                <!-- Login Form -->
+                <div id="login" class="tab-content active">
+                    <form id="loginForm" onsubmit="handleLogin(event)">
+                        <div class="form-group">
+                            <label class="form-label">Email Address</label>
+                            <input type="email" class="form-input" placeholder="your.email@example.com" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Password</label>
+                            <input type="password" class="form-input" placeholder="Enter your password" required>
+                        </div>
+
+                        <div class="form-group" style="display: flex; justify-content: space-between; align-items: center;">
+                            <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                                <input type="checkbox" style="width: 16px; height: 16px;">
+                                <span style="font-size: 0.875rem; color: var(--text-secondary);">Remember me</span>
+                            </label>
+                            <a href="#" style="font-size: 0.875rem; color: var(--accent); text-decoration: none;">Forgot password?</a>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-lg" style="width: 100%; margin-top: 1rem;">
+                            Sign In
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Registration Form -->
+                <div id="register" class="tab-content">
+                    <div class="alert alert-info">
+                        <span class="alert-icon">ℹ️</span>
+                        <div>
+                            <strong>New Tenant Registration</strong><br>
+                            Register to access your tenant portal, view payment history, submit maintenance requests, and more.
+                        </div>
+                    </div>
+
+                    <form id="registerForm" onsubmit="handleRegistration(event)">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">First Name</label>
+                                <input type="text" class="form-input" placeholder="John" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Last Name</label>
+                                <input type="text" class="form-input" placeholder="Doe" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Email Address</label>
+                            <input type="email" class="form-input" placeholder="your.email@example.com" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Phone Number</label>
+                            <input type="tel" class="form-input" placeholder="(555) 123-4567" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Property Address</label>
+                            <select class="form-select" required>
+                                <option value="">Select your property...</option>
+                                <option value="1">Sunset Apartments - 123 Oak Street, San Francisco</option>
+                                <option value="2">Maple House - 456 Maple Avenue, Oakland</option>
+                                <option value="3">Pine Complex - 789 Pine Road, Berkeley</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Unit Number</label>
+                            <input type="text" class="form-input" placeholder="e.g., 4A, 2C, 101" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Lease Start Date</label>
+                            <input type="date" class="form-input" required>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Password</label>
+                                <input type="password" class="form-input" placeholder="Create a password" required minlength="8">
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Confirm Password</label>
+                                <input type="password" class="form-input" placeholder="Confirm password" required minlength="8">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label style="display: flex; align-items: flex-start; gap: 0.5rem; cursor: pointer;">
+                                <input type="checkbox" style="width: 16px; height: 16px; margin-top: 0.25rem;" required>
+                                <span style="font-size: 0.875rem; color: var(--text-secondary);">
+                                    I agree to the <a href="#" style="color: var(--accent);">Terms of Service</a> and <a href="#" style="color: var(--accent);">Privacy Policy</a>
+                                </span>
+                            </label>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-lg" style="width: 100%; margin-top: 1rem;">
+                            Create Account
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tenant Portal View -->
+    <div id="tenantPortal" style="display: none;">
+        <header class="header">
+            <nav class="nav">
+                <div class="logo">
+                    <div class="logo-icon">P</div>
+                    PropertyPro
+                </div>
+                <div class="nav-links">
+                    <a href="#" class="nav-link active">Dashboard</a>
+                    <a href="#" class="nav-link">Payments</a>
+                    <a href="#" class="nav-link">Maintenance</a>
+                    <a href="#" class="nav-link">Documents</a>
+                    <a href="#" class="nav-link">Messages</a>
+                </div>
+                <div class="user-menu">
+                    <button class="notification-btn">
+                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M15 6.5C15 5.17392 14.4732 3.90215 13.5355 2.96447C12.5979 2.02678 11.3261 1.5 10 1.5C8.67392 1.5 7.40215 2.02678 6.46447 2.96447C5.52678 3.90215 5 5.17392 5 6.5C5 12.5 2.5 14 2.5 14H17.5C17.5 14 15 12.5 15 6.5Z"/>
+                            <path d="M11.4417 17.5C11.2952 17.7526 11.0849 17.9622 10.8319 18.1079C10.5789 18.2537 10.292 18.3304 10 18.3304C9.70803 18.3304 9.42112 18.2537 9.16814 18.1079C8.91515 17.9622 8.70486 17.7526 8.55835 17.5"/>
+                        </svg>
+                    </button>
+                    <div class="user-avatar" style="cursor: pointer;" onclick="tenantLogout()">ST</div>
+                </div>
+            </nav>
+        </header>
+
+        <main class="main-container">
+            <div class="dashboard-header">
+                <h1 class="page-title">Welcome back, Sarah!</h1>
+                <p class="page-subtitle">Sunset Apartments - Unit 4A</p>
+            </div>
+
+            <!-- Tenant Stats -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-icon green">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="20 6 9 17 4 12"/>
+                            </svg>
+                        </div>
+                        <div class="stat-trend up">
+                            On Time
+                        </div>
+                    </div>
+                    <div class="stat-label">Payment Status</div>
+                    <div class="stat-value" style="font-size: 1.5rem;">Paid</div>
+                    <div class="stat-detail">Next payment due: Mar 1, 2026</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-icon blue">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <line x1="12" y1="1" x2="12" y2="23"/>
+                                <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="stat-label">Monthly Rent</div>
+                    <div class="stat-value">$2,400</div>
+                    <div class="stat-detail">Auto-pay enabled</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-icon yellow">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                                <line x1="16" y1="2" x2="16" y2="6"/>
+                                <line x1="8" y1="2" x2="8" y2="6"/>
+                                <line x1="3" y1="10" x2="21" y2="10"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="stat-label">Lease Expires</div>
+                    <div class="stat-value" style="font-size: 1.5rem;">8 Months</div>
+                    <div class="stat-detail">August 31, 2026</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-icon red">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="stat-label">Open Requests</div>
+                    <div class="stat-value">1</div>
+                    <div class="stat-detail">Kitchen faucet repair</div>
+                </div>
+            </div>
+
+            <!-- Payment History Section -->
+            <div class="section-card" style="margin-bottom: 2rem;">
+                <div class="section-header">
+                    <h2 class="section-title">Payment History</h2>
+                    <button class="btn btn-primary" onclick="showMakePayment()">
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="8" y1="3" x2="8" y2="13"/>
+                            <line x1="3" y1="8" x2="13" y2="8"/>
+                        </svg>
+                        Make Payment
+                    </button>
+                </div>
+
+                <div style="overflow-x: auto;">
+                    <table style="width: 100%; border-collapse: collapse;">
+                        <thead>
+                            <tr style="border-bottom: 2px solid var(--border);">
+                                <th style="padding: 1rem; text-align: left; font-weight: 600; color: var(--text-secondary); font-size: 0.875rem;">DATE</th>
+                                <th style="padding: 1rem; text-align: left; font-weight: 600; color: var(--text-secondary); font-size: 0.875rem;">DESCRIPTION</th>
+                                <th style="padding: 1rem; text-align: left; font-weight: 600; color: var(--text-secondary); font-size: 0.875rem;">METHOD</th>
+                                <th style="padding: 1rem; text-align: right; font-weight: 600; color: var(--text-secondary); font-size: 0.875rem;">AMOUNT</th>
+                                <th style="padding: 1rem; text-align: center; font-weight: 600; color: var(--text-secondary); font-size: 0.875rem;">STATUS</th>
+                                <th style="padding: 1rem; text-align: center; font-weight: 600; color: var(--text-secondary); font-size: 0.875rem;">RECEIPT</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr style="border-bottom: 1px solid var(--border);">
+                                <td style="padding: 1rem; color: var(--text-primary);">Feb 1, 2026</td>
+                                <td style="padding: 1rem;">
+                                    <div style="font-weight: 600; color: var(--primary); margin-bottom: 0.25rem;">Monthly Rent - February</div>
+                                    <div style="font-size: 0.813rem; color: var(--text-secondary);">Sunset Apts - Unit 4A</div>
+                                </td>
+                                <td style="padding: 1rem;">
+                                    <div style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.875rem; color: var(--text-secondary);">
+                                        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                                            <rect x="1" y="4" width="14" height="9" rx="1.5"/>
+                                            <rect x="1" y="6.5" width="14" height="2"/>
+                                        </svg>
+                                        Bank (ACH)
+                                    </div>
+                                </td>
+                                <td style="padding: 1rem; text-align: right; font-weight: 700; color: var(--primary); font-size: 1.125rem;">$2,400.00</td>
+                                <td style="padding: 1rem; text-align: center;">
+                                    <span style="padding: 0.375rem 0.875rem; background: rgba(16, 185, 129, 0.1); color: var(--success); border-radius: 20px; font-size: 0.75rem; font-weight: 600; text-transform: uppercase;">Paid</span>
+                                </td>
+                                <td style="padding: 1rem; text-align: center;">
+                                    <button class="btn-text" style="color: var(--accent);">
+                                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M13 9v4a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9"/>
+                                            <path d="M8 11V2"/>
+                                            <path d="M11 5L8 2 5 5"/>
+                                        </svg>
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr style="border-bottom: 1px solid var(--border);">
+                                <td style="padding: 1rem; color: var(--text-primary);">Jan 1, 2026</td>
+                                <td style="padding: 1rem;">
+                                    <div style="font-weight: 600; color: var(--primary); margin-bottom: 0.25rem;">Monthly Rent - January</div>
+                                    <div style="font-size: 0.813rem; color: var(--text-secondary);">Sunset Apts - Unit 4A</div>
+                                </td>
+                                <td style="padding: 1rem;">
+                                    <div style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.875rem; color: var(--text-secondary);">
+                                        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                                            <rect x="1" y="4" width="14" height="9" rx="1.5"/>
+                                            <rect x="1" y="6.5" width="14" height="2"/>
+                                        </svg>
+                                        Credit Card
+                                    </div>
+                                </td>
+                                <td style="padding: 1rem; text-align: right; font-weight: 700; color: var(--primary); font-size: 1.125rem;">$2,400.00</td>
+                                <td style="padding: 1rem; text-align: center;">
+                                    <span style="padding: 0.375rem 0.875rem; background: rgba(16, 185, 129, 0.1); color: var(--success); border-radius: 20px; font-size: 0.75rem; font-weight: 600; text-transform: uppercase;">Paid</span>
+                                </td>
+                                <td style="padding: 1rem; text-align: center;">
+                                    <button class="btn-text" style="color: var(--accent);">
+                                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M13 9v4a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9"/>
+                                            <path d="M8 11V2"/>
+                                            <path d="M11 5L8 2 5 5"/>
+                                        </svg>
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr style="border-bottom: 1px solid var(--border);">
+                                <td style="padding: 1rem; color: var(--text-primary);">Dec 1, 2025</td>
+                                <td style="padding: 1rem;">
+                                    <div style="font-weight: 600; color: var(--primary); margin-bottom: 0.25rem;">Monthly Rent - December</div>
+                                    <div style="font-size: 0.813rem; color: var(--text-secondary);">Sunset Apts - Unit 4A</div>
+                                </td>
+                                <td style="padding: 1rem;">
+                                    <div style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.875rem; color: var(--text-secondary);">
+                                        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                                            <rect x="1" y="4" width="14" height="9" rx="1.5"/>
+                                            <rect x="1" y="6.5" width="14" height="2"/>
+                                        </svg>
+                                        Bank (ACH)
+                                    </div>
+                                </td>
+                                <td style="padding: 1rem; text-align: right; font-weight: 700; color: var(--primary); font-size: 1.125rem;">$2,400.00</td>
+                                <td style="padding: 1rem; text-align: center;">
+                                    <span style="padding: 0.375rem 0.875rem; background: rgba(16, 185, 129, 0.1); color: var(--success); border-radius: 20px; font-size: 0.75rem; font-weight: 600; text-transform: uppercase;">Paid</span>
+                                </td>
+                                <td style="padding: 1rem; text-align: center;">
+                                    <button class="btn-text" style="color: var(--accent);">
+                                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M13 9v4a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9"/>
+                                            <path d="M8 11V2"/>
+                                            <path d="M11 5L8 2 5 5"/>
+                                        </svg>
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr style="border-bottom: 1px solid var(--border);">
+                                <td style="padding: 1rem; color: var(--text-primary);">Nov 15, 2025</td>
+                                <td style="padding: 1rem;">
+                                    <div style="font-weight: 600; color: var(--primary); margin-bottom: 0.25rem;">Security Deposit</div>
+                                    <div style="font-size: 0.813rem; color: var(--text-secondary);">Initial move-in deposit</div>
+                                </td>
+                                <td style="padding: 1rem;">
+                                    <div style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.875rem; color: var(--text-secondary);">
+                                        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                                            <rect x="1" y="4" width="14" height="9" rx="1.5"/>
+                                            <rect x="1" y="6.5" width="14" height="2"/>
+                                        </svg>
+                                        Debit Card
+                                    </div>
+                                </td>
+                                <td style="padding: 1rem; text-align: right; font-weight: 700; color: var(--primary); font-size: 1.125rem;">$2,400.00</td>
+                                <td style="padding: 1rem; text-align: center;">
+                                    <span style="padding: 0.375rem 0.875rem; background: rgba(16, 185, 129, 0.1); color: var(--success); border-radius: 20px; font-size: 0.75rem; font-weight: 600; text-transform: uppercase;">Paid</span>
+                                </td>
+                                <td style="padding: 1rem; text-align: center;">
+                                    <button class="btn-text" style="color: var(--accent);">
+                                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M13 9v4a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9"/>
+                                            <path d="M8 11V2"/>
+                                            <path d="M11 5L8 2 5 5"/>
+                                        </svg>
+                                    </button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div style="margin-top: 1.5rem; padding: 1.25rem; background: var(--bg-main); border-radius: 12px; display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <div style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 0.25rem;">Total Paid (Last 12 months)</div>
+                        <div style="font-family: 'Sora', sans-serif; font-size: 1.75rem; font-weight: 700; color: var(--primary);">$31,200.00</div>
+                    </div>
+                    <button class="btn btn-secondary">
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M13 9v4a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9"/>
+                            <path d="M8 11V2"/>
+                            <path d="M11 5L8 2 5 5"/>
+                        </svg>
+                        Download Statement
+                    </button>
+                </div>
+            </div>
+
+            <!-- Quick Actions for Tenant -->
+            <div class="section-card">
+                <div class="section-header">
+                    <h2 class="section-title">Quick Actions</h2>
+                </div>
+
+                <div class="quick-actions">
+                    <a href="#" class="action-card" onclick="event.preventDefault(); showMakePayment();">
+                        <div class="action-icon blue">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="2" y="5" width="20" height="14" rx="2"/>
+                                <line x1="2" y1="10" x2="22" y2="10"/>
+                            </svg>
+                        </div>
+                        <div class="action-info">
+                            <h4>Make Payment</h4>
+                            <p>Pay rent online</p>
+                        </div>
+                    </a>
+
+                    <a href="#" class="action-card">
+                        <div class="action-icon yellow">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+                            </svg>
+                        </div>
+                        <div class="action-info">
+                            <h4>Maintenance Request</h4>
+                            <p>Report an issue</p>
+                        </div>
+                    </a>
+
+                    <a href="#" class="action-card">
+                        <div class="action-icon green">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                                <polyline points="14 2 14 8 20 8"/>
+                            </svg>
+                        </div>
+                        <div class="action-info">
+                            <h4>View Lease</h4>
+                            <p>Download documents</p>
+                        </div>
+                    </a>
+
+                    <a href="#" class="action-card">
+                        <div class="action-icon red">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                            </svg>
+                        </div>
+                        <div class="action-info">
+                            <h4>Contact Landlord</h4>
+                            <p>Send a message</p>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Tenant Payment Modal -->
+    <div id="tenantPaymentModal" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title">Make a Payment</h2>
+                <button class="close-btn" onclick="closeTenantPaymentModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-info">
+                    <span class="alert-icon">💳</span>
+                    <div>
+                        <strong>Secure Payment</strong><br>
+                        Your payment information is encrypted and secure. Choose your preferred payment method below.
+                    </div>
+                </div>
+
+                <form id="tenantPaymentForm" onsubmit="submitTenantPayment(event)">
+                    <div class="form-group">
+                        <label class="form-label">Payment Amount</label>
+                        <input type="number" class="form-input" value="2400.00" step="0.01" required style="font-size: 1.25rem; font-weight: 600;">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Payment For</label>
+                        <select class="form-select">
+                            <option>Monthly Rent - February 2026</option>
+                            <option>Late Fee</option>
+                            <option>Utilities</option>
+                            <option>Other</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Payment Method</label>
+                        <div class="payment-methods">
+                            <div class="payment-method-btn active" onclick="selectTenantPaymentMethod('bank', event)">
+                                <div class="payment-method-icon">🏦</div>
+                                <div class="payment-method-label">Bank Account</div>
+                                <div style="font-size: 0.75rem; color: var(--text-light); margin-top: 0.25rem;">No fees</div>
+                            </div>
+                            <div class="payment-method-btn" onclick="selectTenantPaymentMethod('credit', event)">
+                                <div class="payment-method-icon">💳</div>
+                                <div class="payment-method-label">Credit Card</div>
+                                <div style="font-size: 0.75rem; color: var(--text-light); margin-top: 0.25rem;">2.9% fee</div>
+                            </div>
+                            <div class="payment-method-btn" onclick="selectTenantPaymentMethod('debit', event)">
+                                <div class="payment-method-icon">💳</div>
+                                <div class="payment-method-label">Debit Card</div>
+                                <div style="font-size: 0.75rem; color: var(--text-light); margin-top: 0.25rem;">1% fee</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bank Account Form -->
+                    <div id="bankAccountForm" class="payment-method-form">
+                        <div class="form-group">
+                            <label class="form-label">Account Holder Name</label>
+                            <input type="text" class="form-input" placeholder="John Doe" required>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Routing Number</label>
+                                <input type="text" class="form-input" placeholder="123456789" maxlength="9" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Account Number</label>
+                                <input type="text" class="form-input" placeholder="0000000000" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Account Type</label>
+                            <select class="form-select">
+                                <option>Checking</option>
+                                <option>Savings</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Credit/Debit Card Form -->
+                    <div id="cardForm" class="payment-method-form" style="display: none;">
+                        <div class="form-group">
+                            <label class="form-label">Cardholder Name</label>
+                            <input type="text" class="form-input" placeholder="Name on card" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Card Number</label>
+                            <input type="text" class="form-input" placeholder="1234 5678 9012 3456" maxlength="19" required>
+                        </div>
+
+                        <div class="card-inputs">
+                            <div class="form-group">
+                                <label class="form-label">Expiration Date</label>
+                                <input type="text" class="form-input" placeholder="MM/YY" maxlength="5" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">CVV</label>
+                                <input type="text" class="form-input" placeholder="123" maxlength="4" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">ZIP Code</label>
+                                <input type="text" class="form-input" placeholder="94102" maxlength="5" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label style="display: flex; align-items: flex-start; gap: 0.5rem; cursor: pointer;">
+                            <input type="checkbox" style="width: 16px; height: 16px; margin-top: 0.25rem;">
+                            <span style="font-size: 0.875rem; color: var(--text-secondary);">
+                                Save this payment method for future payments
+                            </span>
+                        </label>
+                    </div>
+
+                    <div style="padding: 1rem; background: var(--bg-main); border-radius: 10px; margin-top: 1.5rem;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                            <span style="color: var(--text-secondary);">Rent Amount</span>
+                            <span style="font-weight: 600;">$2,400.00</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                            <span style="color: var(--text-secondary);">Processing Fee</span>
+                            <span style="font-weight: 600;">$0.00</span>
+                        </div>
+                        <div style="border-top: 2px solid var(--border); margin: 0.75rem 0; padding-top: 0.75rem; display: flex; justify-content: space-between;">
+                            <span style="font-weight: 700; font-size: 1.125rem;">Total</span>
+                            <span style="font-weight: 700; font-size: 1.25rem; color: var(--accent);">$2,400.00</span>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeTenantPaymentModal()">Cancel</button>
+                <button class="btn btn-primary btn-lg" onclick="submitTenantPayment(event)">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 5l-6 6-3-3"/>
+                    </svg>
+                    Complete Payment
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bank Account Settings Modal -->
+    <div id="bankAccountModal" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title">Payment Settings</h2>
+                <button class="close-btn" onclick="closeBankAccountModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="tabs">
+                    <button class="tab active" onclick="switchSettingsTab('bank-accounts')">Bank Accounts</button>
+                    <button class="tab" onclick="switchSettingsTab('payout-schedule')">Payout Schedule</button>
+                    <button class="tab" onclick="switchSettingsTab('payment-methods')">Payment Methods</button>
+                </div>
+
+                <!-- Bank Accounts Tab -->
+                <div id="bank-accounts" class="tab-content active">
+                    <div class="alert alert-info">
+                        <span class="alert-icon">🏦</span>
+                        <div>
+                            <strong>Receive Tenant Payments</strong><br>
+                            Add your bank account to receive rent payments and deposits. All transactions are secure and encrypted.
+                        </div>
+                    </div>
+
+                    <!-- Existing Bank Accounts -->
+                    <div style="margin-bottom: 2rem;">
+                        <h3 style="font-size: 1rem; font-weight: 600; margin-bottom: 1rem; color: var(--primary);">Connected Bank Accounts</h3>
+                        
+                        <div id="bankAccountsList">
+                            <!-- Sample connected account -->
+                            <div class="bank-account-item">
+                                <div style="display: flex; align-items: center; gap: 1rem; flex: 1;">
+                                    <div style="width: 48px; height: 48px; background: linear-gradient(135deg, var(--accent), var(--accent-light)); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: white; font-size: 1.25rem;">
+                                        🏦
+                                    </div>
+                                    <div>
+                                        <div style="font-weight: 600; color: var(--primary); margin-bottom: 0.25rem;">Chase Bank</div>
+                                        <div style="font-size: 0.875rem; color: var(--text-secondary);">Checking •••• 4829</div>
+                                        <div style="font-size: 0.75rem; color: var(--success); margin-top: 0.25rem; display: flex; align-items: center; gap: 0.375rem;">
+                                            <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor">
+                                                <path d="M10 3L4.5 8.5L2 6"/>
+                                            </svg>
+                                            Verified • Primary
+                                        </div>
+                                    </div>
+                                </div>
+                                <div style="display: flex; gap: 0.5rem;">
+                                    <button class="btn btn-secondary" style="padding: 0.5rem 1rem; font-size: 0.875rem;">Edit</button>
+                                    <button class="btn btn-text" style="color: var(--danger);">Remove</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button class="btn btn-primary" onclick="showAddBankAccount()" style="margin-top: 1rem;">
+                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2">
+                                <line x1="8" y1="3" x2="8" y2="13"/>
+                                <line x1="3" y1="8" x2="13" y2="8"/>
+                            </svg>
+                            Add Bank Account
+                        </button>
+                    </div>
+
+                    <!-- Add Bank Account Form (Initially Hidden) -->
+                    <div id="addBankAccountForm" style="display: none;">
+                        <h3 style="font-size: 1rem; font-weight: 600; margin-bottom: 1rem; color: var(--primary);">Add New Bank Account</h3>
+                        
+                        <form onsubmit="submitBankAccount(event)">
+                            <div class="form-group">
+                                <label class="form-label">Account Holder Name</label>
+                                <input type="text" class="form-input" placeholder="John Doe" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Bank Name</label>
+                                <input type="text" class="form-input" placeholder="e.g., Chase Bank, Bank of America" required>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label">Routing Number</label>
+                                    <input type="text" class="form-input" placeholder="123456789" maxlength="9" required>
+                                    <small style="font-size: 0.75rem; color: var(--text-light); margin-top: 0.25rem; display: block;">9-digit number found on your check</small>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label">Account Number</label>
+                                    <input type="text" class="form-input" placeholder="0000000000" required>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Account Type</label>
+                                <select class="form-select" required>
+                                    <option value="">Select account type...</option>
+                                    <option>Checking</option>
+                                    <option>Savings</option>
+                                    <option>Business Checking</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label style="display: flex; align-items: flex-start; gap: 0.5rem; cursor: pointer;">
+                                    <input type="checkbox" style="width: 16px; height: 16px; margin-top: 0.25rem;" required>
+                                    <span style="font-size: 0.875rem; color: var(--text-secondary);">
+                                        I authorize PropertyPro to electronically debit/credit this account and, if necessary, to initiate adjustments for any transactions credited/debited in error.
+                                    </span>
+                                </label>
+                            </div>
+
+                            <div class="form-group">
+                                <label style="display: flex; align-items: flex-start; gap: 0.5rem; cursor: pointer;">
+                                    <input type="checkbox" style="width: 16px; height: 16px; margin-top: 0.25rem;">
+                                    <span style="font-size: 0.875rem; color: var(--text-secondary);">
+                                        Set as primary account for receiving payments
+                                    </span>
+                                </label>
+                            </div>
+
+                            <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+                                <button type="submit" class="btn btn-primary">
+                                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M13 5l-6 6-3-3"/>
+                                    </svg>
+                                    Verify & Add Account
+                                </button>
+                                <button type="button" class="btn btn-secondary" onclick="hideAddBankAccount()">Cancel</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Instant Verification Option -->
+                    <div style="margin-top: 2rem; padding: 1.5rem; background: linear-gradient(135deg, rgba(59, 130, 246, 0.05), rgba(96, 165, 250, 0.05)); border-radius: 12px; border: 1px solid rgba(59, 130, 246, 0.2);">
+                        <div style="display: flex; gap: 1rem; align-items: flex-start;">
+                            <div style="width: 40px; height: 40px; background: var(--accent); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: white; flex-shrink: 0;">
+                                ⚡
+                            </div>
+                            <div style="flex: 1;">
+                                <h4 style="font-weight: 600; color: var(--primary); margin-bottom: 0.5rem;">Instant Verification with Plaid</h4>
+                                <p style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 1rem;">Connect your bank account instantly without entering routing numbers. Secure, fast, and supports 10,000+ banks.</p>
+                                <button class="btn btn-primary">
+                                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M8 2v12M2 8h12"/>
+                                    </svg>
+                                    Connect with Plaid
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Payout Schedule Tab -->
+                <div id="payout-schedule" class="tab-content">
+                    <div class="alert alert-info">
+                        <span class="alert-icon">💰</span>
+                        <div>
+                            <strong>Automated Payouts</strong><br>
+                            Choose how and when you want to receive tenant payments into your bank account.
+                        </div>
+                    </div>
+
+                    <form>
+                        <div class="form-group">
+                            <label class="form-label">Payout Frequency</label>
+                            <select class="form-select">
+                                <option selected>Instant (as payments are received)</option>
+                                <option>Daily (next business day)</option>
+                                <option>Weekly (every Friday)</option>
+                                <option>Bi-weekly (1st and 15th)</option>
+                                <option>Monthly (1st of each month)</option>
+                            </select>
+                            <small style="font-size: 0.75rem; color: var(--text-light); margin-top: 0.5rem; display: block;">
+                                <strong>Note:</strong> Instant payouts may have additional fees. Standard payouts (1-2 business days) are free.
+                            </small>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Default Payout Account</label>
+                            <select class="form-select">
+                                <option>Chase Bank - Checking •••• 4829 (Primary)</option>
+                                <option>Add new bank account...</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Minimum Payout Amount</label>
+                            <input type="number" class="form-input" value="100" step="1" min="0">
+                            <small style="font-size: 0.75rem; color: var(--text-light); margin-top: 0.5rem; display: block;">
+                                Payouts will only be processed when your balance reaches this amount. Set to $0 for immediate payouts.
+                            </small>
+                        </div>
+
+                        <div style="padding: 1.5rem; background: var(--bg-main); border-radius: 12px; margin-top: 1.5rem;">
+                            <h4 style="font-weight: 600; margin-bottom: 1rem;">Current Balance</h4>
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                                <div>
+                                    <div style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 0.25rem;">Available for Payout</div>
+                                    <div style="font-size: 2rem; font-weight: 700; color: var(--success);">$12,650.00</div>
+                                </div>
+                                <button class="btn btn-primary">
+                                    Payout Now
+                                </button>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; padding-top: 1rem; border-top: 1px solid var(--border);">
+                                <div>
+                                    <div style="font-size: 0.813rem; color: var(--text-secondary);">Pending</div>
+                                    <div style="font-weight: 600;">$4,800.00</div>
+                                </div>
+                                <div>
+                                    <div style="font-size: 0.813rem; color: var(--text-secondary);">In Transit</div>
+                                    <div style="font-weight: 600;">$2,400.00</div>
+                                </div>
+                                <div>
+                                    <div style="font-size: 0.813rem; color: var(--text-secondary);">This Month</div>
+                                    <div style="font-weight: 600; color: var(--success);">$48,250.00</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary" style="margin-top: 1.5rem;">
+                            Save Payout Settings
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Payment Methods Tab -->
+                <div id="payment-methods" class="tab-content">
+                    <div class="alert alert-info">
+                        <span class="alert-icon">💳</span>
+                        <div>
+                            <strong>Payment Processing</strong><br>
+                            Configure which payment methods tenants can use and review processing fees.
+                        </div>
+                    </div>
+
+                    <h3 style="font-size: 1rem; font-weight: 600; margin-bottom: 1rem; color: var(--primary);">Accepted Payment Methods</h3>
+
+                    <div style="display: flex; flex-direction: column; gap: 1rem; margin-bottom: 2rem;">
+                        <label class="payment-method-option">
+                            <input type="checkbox" checked>
+                            <div class="method-info">
+                                <div style="display: flex; align-items: center; gap: 0.75rem;">
+                                    <div style="width: 40px; height: 40px; background: rgba(59, 130, 246, 0.1); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1.25rem;">🏦</div>
+                                    <div>
+                                        <div style="font-weight: 600; color: var(--primary);">Bank Account (ACH)</div>
+                                        <div style="font-size: 0.813rem; color: var(--text-secondary);">Direct bank transfer - Recommended</div>
+                                    </div>
+                                </div>
+                                <div style="text-align: right;">
+                                    <div style="font-weight: 700; color: var(--success);">$0.00 fee</div>
+                                    <div style="font-size: 0.75rem; color: var(--text-light);">1-2 business days</div>
+                                </div>
+                            </div>
+                        </label>
+
+                        <label class="payment-method-option">
+                            <input type="checkbox" checked>
+                            <div class="method-info">
+                                <div style="display: flex; align-items: center; gap: 0.75rem;">
+                                    <div style="width: 40px; height: 40px; background: rgba(245, 158, 11, 0.1); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1.25rem;">💳</div>
+                                    <div>
+                                        <div style="font-weight: 600; color: var(--primary);">Debit Card</div>
+                                        <div style="font-size: 0.813rem; color: var(--text-secondary);">Instant payment with debit card</div>
+                                    </div>
+                                </div>
+                                <div style="text-align: right;">
+                                    <div style="font-weight: 700; color: var(--warning);">1.0% + $0.25</div>
+                                    <div style="font-size: 0.75rem; color: var(--text-light);">Instant</div>
+                                </div>
+                            </div>
+                        </label>
+
+                        <label class="payment-method-option">
+                            <input type="checkbox" checked>
+                            <div class="method-info">
+                                <div style="display: flex; align-items: center; gap: 0.75rem;">
+                                    <div style="width: 40px; height: 40px; background: rgba(139, 92, 246, 0.1); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1.25rem;">💳</div>
+                                    <div>
+                                        <div style="font-weight: 600; color: var(--primary);">Credit Card</div>
+                                        <div style="font-size: 0.813rem; color: var(--text-secondary);">Accept all major credit cards</div>
+                                    </div>
+                                </div>
+                                <div style="text-align: right;">
+                                    <div style="font-weight: 700; color: var(--danger);">2.9% + $0.30</div>
+                                    <div style="font-size: 0.75rem; color: var(--text-light);">Instant</div>
+                                </div>
+                            </div>
+                        </label>
+                    </div>
+
+                    <div style="padding: 1.5rem; background: var(--bg-main); border-radius: 12px; margin-bottom: 1.5rem;">
+                        <h4 style="font-weight: 600; margin-bottom: 1rem;">Fee Handling</h4>
+                        <div class="form-group">
+                            <label class="form-label">Who pays the processing fees?</label>
+                            <select class="form-select">
+                                <option>Tenant pays all fees (recommended)</option>
+                                <option>Landlord absorbs all fees</option>
+                                <option>Split fees 50/50</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div style="padding: 1.5rem; background: linear-gradient(135deg, rgba(16, 185, 129, 0.05), rgba(5, 150, 105, 0.05)); border-radius: 12px; border: 1px solid rgba(16, 185, 129, 0.2);">
+                        <h4 style="font-weight: 600; color: var(--primary); margin-bottom: 0.5rem;">Payment Processor</h4>
+                        <p style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 1rem;">Connected to <strong>Stripe</strong> for secure payment processing</p>
+                        <div style="display: flex; gap: 1rem;">
+                            <button class="btn btn-secondary">Configure Stripe</button>
+                            <button class="btn btn-text">View Stripe Dashboard</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeBankAccountModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // User state
+        let currentUser = null;
+        let userRole = null; // 'landlord' or 'tenant'
+
+        // Modal Functions
+        function showPaymentModal() {
+            document.getElementById('paymentModal').classList.add('active');
+        }
+
+        function closePaymentModal() {
+            document.getElementById('paymentModal').classList.remove('active');
+        }
+
+        // Registration Modal
+        function showRegistrationModal() {
+            document.getElementById('registrationModal').classList.add('active');
+        }
+
+        function closeRegistrationModal() {
+            document.getElementById('registrationModal').classList.remove('active');
+        }
+
+        // Auth Tab Switching
+        function switchAuthTab(tabName) {
+            document.querySelectorAll('#registrationModal .tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('#registrationModal .tab-content').forEach(content => content.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(tabName).classList.add('active');
+        }
+
+        // Handle Login
+        function handleLogin(event) {
+            event.preventDefault();
+            const btn = event.target.querySelector('button[type="submit"]');
+            const originalText = btn.innerHTML;
+            
+            btn.innerHTML = '<span class="loading"></span> Signing in...';
+            btn.disabled = true;
+            
+            setTimeout(() => {
+                currentUser = {
+                    name: 'Sarah Thompson',
+                    email: 'sarah.thompson@email.com',
+                    unit: '4A',
+                    property: 'Sunset Apartments'
+                };
+                userRole = 'tenant';
+                
+                closeRegistrationModal();
+                showTenantPortal();
+            }, 1500);
+        }
+
+        // Handle Registration
+        function handleRegistration(event) {
+            event.preventDefault();
+            const btn = event.target.querySelector('button[type="submit"]');
+            const originalText = btn.innerHTML;
+            
+            btn.innerHTML = '<span class="loading"></span> Creating Account...';
+            btn.disabled = true;
+            
+            setTimeout(() => {
+                const modalBody = document.querySelector('#registrationModal .modal-body');
+                modalBody.innerHTML = `
+                    <div class="alert alert-success">
+                        <span class="alert-icon">✓</span>
+                        <div>
+                            <strong>Registration Successful!</strong><br>
+                            Your account has been created. Please check your email to verify your account.
+                        </div>
+                    </div>
+                    <div style="text-align: center; padding: 2rem 0;">
+                        <div style="width: 80px; height: 80px; background: rgba(16, 185, 129, 0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem; font-size: 2.5rem;">
+                            ✓
+                        </div>
+                        <h3 style="margin-bottom: 0.5rem;">Welcome to PropertyPro!</h3>
+                        <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">Your tenant portal is ready to use</p>
+                        <button class="btn btn-primary btn-lg" onclick="afterRegistration()">Go to Dashboard</button>
+                    </div>
+                `;
+            }, 2000);
+        }
+
+        function afterRegistration() {
+            currentUser = {
+                name: 'Sarah Thompson',
+                email: 'sarah.thompson@email.com',
+                unit: '4A',
+                property: 'Sunset Apartments'
+            };
+            userRole = 'tenant';
+            
+            closeRegistrationModal();
+            showTenantPortal();
+        }
+
+        // Show Tenant Portal
+        function showTenantPortal() {
+            document.querySelector('.main-container').parentElement.style.display = 'none';
+            document.querySelector('.header').style.display = 'none';
+            document.getElementById('tenantPortal').style.display = 'block';
+        }
+
+        // Tenant Logout
+        function tenantLogout() {
+            if (confirm('Are you sure you want to log out?')) {
+                currentUser = null;
+                userRole = null;
+                document.querySelector('.main-container').parentElement.style.display = 'block';
+                document.querySelector('.header').style.display = 'block';
+                document.getElementById('tenantPortal').style.display = 'none';
+            }
+        }
+
+        // Tenant Payment Modal
+        function showMakePayment() {
+            document.getElementById('tenantPaymentModal').classList.add('active');
+        }
+
+        function closeTenantPaymentModal() {
+            document.getElementById('tenantPaymentModal').classList.remove('active');
+        }
+
+        function selectTenantPaymentMethod(method, event) {
+            event.preventDefault();
+            
+            // Remove active class from all payment methods
+            document.querySelectorAll('#tenantPaymentModal .payment-method-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Add active class to selected method
+            event.currentTarget.classList.add('active');
+            
+            // Show/hide appropriate form
+            const bankForm = document.getElementById('bankAccountForm');
+            const cardForm = document.getElementById('cardForm');
+            
+            if (method === 'bank') {
+                bankForm.style.display = 'block';
+                cardForm.style.display = 'none';
+            } else {
+                bankForm.style.display = 'none';
+                cardForm.style.display = 'block';
+            }
+        }
+
+        function submitTenantPayment(event) {
+            event.preventDefault();
+            
+            const btn = document.querySelector('#tenantPaymentModal .btn-primary');
+            const originalText = btn.innerHTML;
+            
+            btn.innerHTML = '<span class="loading"></span> Processing...';
+            btn.disabled = true;
+            
+            setTimeout(() => {
+                const modalBody = document.querySelector('#tenantPaymentModal .modal-body');
+                modalBody.innerHTML = `
+                    <div class="alert alert-success">
+                        <span class="alert-icon">✓</span>
+                        <div>
+                            <strong>Payment Successful!</strong><br>
+                            Your payment of $2,400.00 has been processed successfully.
+                        </div>
+                    </div>
+                    <div style="text-align: center; padding: 2rem 0;">
+                        <div style="width: 80px; height: 80px; background: rgba(16, 185, 129, 0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem; font-size: 2.5rem;">
+                            ✓
+                        </div>
+                        <h3 style="margin-bottom: 0.5rem;">Payment Confirmed</h3>
+                        <p style="color: var(--text-secondary); margin-bottom: 0.5rem;">Transaction ID: #PAY-${Date.now()}</p>
+                        <p style="color: var(--text-secondary);">A receipt has been sent to your email</p>
+                    </div>
+                `;
+                
+                btn.innerHTML = 'Close';
+                btn.onclick = function() {
+                    closeTenantPaymentModal();
+                    setTimeout(() => location.reload(), 300);
+                };
+            }, 2500);
+        }
+
+        // Add "Tenant Portal" link to main header
+        window.addEventListener('DOMContentLoaded', function() {
+            const navLinks = document.querySelector('.nav-links');
+            const tenantLink = document.createElement('a');
+            tenantLink.href = '#';
+            tenantLink.className = 'nav-link';
+            tenantLink.textContent = 'Tenant Portal';
+            tenantLink.onclick = function(e) {
+                e.preventDefault();
+                showRegistrationModal();
+            };
+            navLinks.appendChild(tenantLink);
+        });
+
+        // Tab Switching
+        function switchTab(tabName) {
+            // Remove active class from all tabs and tab contents
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            // Add active class to selected tab and content
+            event.target.classList.add('active');
+            document.getElementById(tabName).classList.add('active');
+        }
+
+        // Payment Method Selection
+        document.querySelectorAll('.payment-method-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                this.classList.toggle('active');
+            });
+        });
+
+        // Send Payment Request
+        function sendPaymentRequest() {
+            const btn = event.target;
+            const originalText = btn.innerHTML;
+            
+            // Show loading state
+            btn.innerHTML = '<span class="loading"></span> Sending...';
+            btn.disabled = true;
+            
+            // Simulate API call
+            setTimeout(() => {
+                // Show success
+                const modalBody = document.querySelector('.modal-body');
+                modalBody.innerHTML = `
+                    <div class="alert alert-success">
+                        <span class="alert-icon">✓</span>
+                        <div>
+                            <strong>Payment Request Sent!</strong><br>
+                            The tenant will receive an email with a secure payment link. You'll be notified when the payment is completed.
+                        </div>
+                    </div>
+                    <div style="text-align: center; padding: 2rem 0;">
+                        <div style="width: 80px; height: 80px; background: rgba(16, 185, 129, 0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem; font-size: 2.5rem;">
+                            ✓
+                        </div>
+                        <h3 style="margin-bottom: 0.5rem;">Request Sent Successfully</h3>
+                        <p style="color: var(--text-secondary);">Payment link has been emailed to the tenant</p>
+                    </div>
+                `;
+                
+                btn.innerHTML = 'Close';
+                btn.onclick = function() {
+                    closePaymentModal();
+                    // Reset modal content
+                    setTimeout(() => {
+                        location.reload();
+                    }, 300);
+                };
+            }, 2000);
+        }
+
+        // Submit Payment Request Form
+        function submitPaymentRequest(event) {
+            event.preventDefault();
+            sendPaymentRequest();
+        }
+
+        // Property View
+        function viewProperty(id) {
+            console.log('Viewing property:', id);
+            // Navigate to property detail page
+        }
+
+        // Add Property
+        function showAddProperty() {
+            alert('Add Property feature - would open a modal or navigate to add property page');
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('paymentModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closePaymentModal();
+            }
+        });
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closePaymentModal();
+                closeBankAccountModal();
+                closeRegistrationModal();
+                closeTenantPaymentModal();
+            }
+        });
+
+        // Bank Account Settings
+        function showBankAccountSettings() {
+            document.getElementById('bankAccountModal').classList.add('active');
+        }
+
+        function closeBankAccountModal() {
+            document.getElementById('bankAccountModal').classList.remove('active');
+        }
+
+        function switchSettingsTab(tabName) {
+            document.querySelectorAll('#bankAccountModal .tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('#bankAccountModal .tab-content').forEach(content => content.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(tabName).classList.add('active');
+        }
+
+        function showAddBankAccount() {
+            document.getElementById('addBankAccountForm').style.display = 'block';
+            event.target.style.display = 'none';
+        }
+
+        function hideAddBankAccount() {
+            document.getElementById('addBankAccountForm').style.display = 'none';
+            document.querySelector('#bank-accounts .btn-primary').style.display = 'inline-flex';
+        }
+
+        function submitBankAccount(event) {
+            event.preventDefault();
+            const btn = event.target.querySelector('button[type="submit"]');
+            const originalText = btn.innerHTML;
+            
+            btn.innerHTML = '<span class="loading"></span> Verifying...';
+            btn.disabled = true;
+            
+            // Simulate verification process
+            setTimeout(() => {
+                // Show micro-deposit verification message
+                const formContainer = document.getElementById('addBankAccountForm');
+                formContainer.innerHTML = `
+                    <div class="alert alert-success">
+                        <span class="alert-icon">✓</span>
+                        <div>
+                            <strong>Account Added Successfully!</strong><br>
+                            We've sent two small deposits (less than $1.00 each) to your account for verification. This typically takes 1-2 business days. Once received, enter the amounts to complete verification.
+                        </div>
+                    </div>
+                    <div style="text-align: center; padding: 2rem 0;">
+                        <div style="width: 80px; height: 80px; background: rgba(16, 185, 129, 0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem; font-size: 2.5rem;">
+                            🏦
+                        </div>
+                        <h3 style="margin-bottom: 0.5rem;">Bank Account Added</h3>
+                        <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">Check your bank statement in 1-2 business days</p>
+                        <button class="btn btn-primary" onclick="hideAddBankAccount(); location.reload();">Done</button>
+                    </div>
+                `;
+            }, 2000);
+        }
+
+        // Close bank account modal when clicking outside
+        document.getElementById('bankAccountModal')?.addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeBankAccountModal();
+            }
+        });
+    </script>
+</body>
+</html>
